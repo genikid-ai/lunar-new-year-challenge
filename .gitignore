@@ -1,0 +1,7 @@
+# 原始切圖合圖（僅保留於本機）
+assets/raw/
+
+# 系統暫存檔
+.DS_Store
+Thumbs.db
+desktop.ini

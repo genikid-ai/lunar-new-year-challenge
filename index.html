@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>新年春節闖關樂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=lny-v9" />
+</head>
+<body>
+  <!-- 全螢幕向量動態煙火與撒花畫布 -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- 飄浮金色星點與梅花裝飾 -->
+  <div class="stage-decor" aria-hidden="true">
+    <span class="sparkle sp-1">✦</span>
+    <span class="sparkle sp-2">✿</span>
+    <span class="sparkle sp-3">✦</span>
+    <span class="sparkle sp-4">✿</span>
+    <span class="sparkle sp-5">✦</span>
+  </div>
+
+  <!-- 右上角老師與操作工具列 -->
+  <div class="utility-bar">
+    <button type="button" id="btn-home" class="util-btn hidden" aria-label="回首頁選單">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>回首頁</span>
+    </button>
+    <button type="button" id="btn-reshuffle" class="util-btn util-btn--gold hidden" aria-label="換新題目">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      <span>換新題目</span>
+    </button>
+    <button type="button" id="btn-sound" class="util-btn util-btn--icon" aria-label="切換音效" title="音效開關">
+      <svg id="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/>
+      </svg>
+      <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path d="M22 9l-6 6"/><path d="M16 9l6 6"/>
+      </svg>
+    </button>
+    <button type="button" id="btn-fullscreen" class="util-btn util-btn--icon" aria-label="全螢幕切換" title="全螢幕切換">
+      <svg id="icon-fs-enter" viewBox="0 0 24 24">
+        <path d="M4 9V4h5"/><path d="M20 9V4h-5"/>
+        <path d="M4 15v5h5"/><path d="M20 15v5h-5"/>
+      </svg>
+      <svg id="icon-fs-exit" class="hidden" viewBox="0 0 24 24">
+        <path d="M9 4v5H4"/><path d="M15 4v5h5"/>
+        <path d="M9 20v-5H4"/><path d="M15 20v-5h5"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 主滿版繪本舞台 -->
+  <main id="stage" class="game-stage bg-spring">
+    <!-- ==================== 畫面 0：首頁年段入口 ==================== -->
+    <section id="view-home" class="view view-home active" aria-label="首頁年段選單">
+      <div class="home-hero">
+        <img
+          src="assets/mascots/nian-wave.png"
+          alt="可愛小年獸揮手歡迎"
+          class="home-mascot"
+          draggable="false"
+        />
+        <div class="home-title-wrap">
+          <div class="home-badge">幼兒園春節主題互動遊戲</div>
+          <h1 class="home-title">新年春節闖關樂</h1>
+        </div>
+      </div>
+
+      <div class="grade-grid">
+        <button type="button" class="grade-card grade-card--toddler" data-grade="toddler">
+          <span class="grade-stamp hidden" data-stamp="toddler">福</span>
+          <span class="grade-pill star-pill" aria-label="難易度一顆星">★</span>
+          <div class="grade-art">
+            <img src="assets/items/red-lantern.png" alt="紅燈籠" draggable="false" />
+          </div>
+          <h2 class="grade-name">找紅色年節道具</h2>
+          <p class="grade-desc">六選二・陪小年獸找出紅色過年道具</p>
+          <span class="grade-cta">開始闖關</span>
+        </button>
+
+        <button type="button" class="grade-card grade-card--small" data-grade="small">
+          <span class="grade-stamp hidden" data-stamp="small">福</span>
+          <span class="grade-pill star-pill" aria-label="難易度兩顆星">★★</span>
+          <div class="grade-art">
+            <img src="assets/envelopes/env-plum.png" alt="花紋紅包" draggable="false" />
+          </div>
+          <h2 class="grade-name">紅包花紋分類</h2>
+          <p class="grade-desc">點出 2 個相同花紋紅包放進竹籃</p>
+          <span class="grade-cta">開始闖關</span>
+        </button>
+
+        <button type="button" class="grade-card grade-card--middle" data-grade="middle">
+          <span class="grade-stamp hidden" data-stamp="middle">福</span>
+          <span class="grade-pill star-pill" aria-label="難易度三顆星">★★★</span>
+          <div class="grade-art">
+            <img src="assets/items/red-lion.png" alt="紅舞獅" draggable="false" />
+          </div>
+          <h2 class="grade-name">春節記憶翻翻樂</h2>
+          <p class="grade-desc">翻牌找出一樣的春節圖案</p>
+          <span class="grade-cta">開始闖關</span>
+        </button>
+
+        <button type="button" class="grade-card grade-card--senior" data-grade="senior">
+          <span class="grade-stamp hidden" data-stamp="senior">福</span>
+          <span class="grade-pill star-pill" aria-label="難易度四顆星">★★★★</span>
+          <div class="grade-art">
+            <img src="assets/items/dish-fish.png" alt="年菜魚" draggable="false" />
+          </div>
+          <h2 class="grade-name">團圓年菜吉祥話</h2>
+          <p class="grade-desc">點選正確吉祥話・2 道年菜端上桌</p>
+          <span class="grade-cta">開始闖關</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 共用前導故事頁（四關統一繪本引導） ==================== -->
+    <section id="view-story" class="view view-game" aria-label="關卡前導故事">
+      <header class="game-header">
+        <div class="game-title-group">
+          <span id="story-pill" class="header-pill pill-toddler star-pill">★</span>
+          <h2 id="story-header-title" class="header-title">故事時間</h2>
+        </div>
+      </header>
+
+      <div class="story-spread">
+        <aside class="story-mascot-col">
+          <img
+            id="story-mascot-img"
+            src="assets/mascots/nian-wave.png"
+            alt="可愛小年獸"
+            class="story-mascot-img"
+            draggable="false"
+          />
+        </aside>
+
+        <div class="story-main-col">
+          <div class="story-book-card">
+            <div class="story-heading-row">
+              <span class="story-tag">繪本前導故事</span>
+              <h3 id="story-title" class="story-title"></h3>
+            </div>
+
+            <div id="story-steps" class="story-steps-row hidden"></div>
+
+            <div id="story-paragraphs" class="story-paragraphs"></div>
+
+            <div class="story-preview-box">
+              <div id="story-preview-title" class="story-preview-title"></div>
+              <div id="story-preview-body" class="story-preview-body"></div>
+            </div>
+          </div>
+
+          <div class="story-actions">
+            <button type="button" id="btn-story-secondary" class="btn-story-secondary hidden"></button>
+            <button type="button" id="btn-story-primary" class="btn-start-challenge"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 1：★ 找紅色年節道具 ==================== -->
+    <section id="view-toddler" class="view view-game" aria-label="難度一顆星・找紅色年節道具">
+      <header class="game-header">
+        <div class="game-title-group">
+          <span class="header-pill pill-toddler star-pill" aria-label="難易度一顆星">★</span>
+          <h2 class="header-title">找紅色年節道具</h2>
+        </div>
+        <button type="button" class="btn-intro-review" data-open-story="toddler">📖 看故事</button>
+        <div id="toddler-progress" class="progress-tokens" aria-live="polite"></div>
+      </header>
+
+      <div class="toddler-layout">
+        <aside class="toddler-mascot-col">
+          <div class="speech-bubble" id="toddler-prompt">
+            陪小年獸找出 <strong class="text-red">2 個紅色</strong> 過年道具，一起佈置新年！
+          </div>
+          <div class="nian-stage">
+            <img
+              id="toddler-nian"
+              src="assets/mascots/nian-wave.png"
+              alt="可愛小年獸"
+              class="nian-img"
+              draggable="false"
+            />
+          </div>
+        </aside>
+
+        <div id="toddler-grid" class="toddler-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：★★ 紅包花紋分類（單一竹籃・六選二） ==================== -->
+    <section id="view-small" class="view view-game" aria-label="難度兩顆星・紅包花紋分類">
+      <header class="game-header">
+        <div class="game-title-group">
+          <span class="header-pill pill-small star-pill" aria-label="難易度兩顆星">★★</span>
+          <h2 class="header-title">紅包花紋分類小幫手</h2>
+        </div>
+        <div class="header-guide">直接點選和竹籃一樣花紋的紅包，找出 2 個就過關！</div>
+        <button type="button" class="btn-intro-review" data-open-story="small">📖 看故事</button>
+        <div id="small-progress" class="progress-tokens" aria-live="polite"></div>
+      </header>
+
+      <div class="small-layout">
+        <div id="small-baskets" class="small-single-basket-stage"></div>
+        <div class="small-tray-wrap">
+          <div id="small-envelopes" class="small-envelopes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：★★★ 春節記憶翻翻樂 ==================== -->
+    <section id="view-middle" class="view view-game" aria-label="難度三顆星・春節記憶翻翻樂">
+      <header class="game-header">
+        <div class="game-title-group">
+          <span class="header-pill pill-middle star-pill" aria-label="難易度三顆星">★★★</span>
+          <h2 class="header-title">春節記憶翻翻樂</h2>
+        </div>
+        <div class="header-guide">翻開兩張卡片，找出一樣的春節圖案！</div>
+        <button type="button" class="btn-intro-review" data-open-story="middle">📖 看故事</button>
+        <div id="middle-progress" class="progress-tokens"></div>
+      </header>
+
+      <div class="middle-layout">
+        <div id="middle-grid" class="memory-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 4A：★★★★ 年菜吉祥話小教室（左側10按鈕＋右側放大介紹） ==================== -->
+    <section id="view-senior-intro" class="view view-game" aria-label="年菜吉祥話認識介紹">
+      <header class="game-header">
+        <div class="game-title-group">
+          <span class="header-pill pill-senior star-pill" aria-label="難易度四顆星">★★★★</span>
+          <h2 class="header-title">年菜吉祥話小教室</h2>
+        </div>
+        <div class="header-guide">點選左側年菜認識吉祥話與小故事，準備好就開始挑戰！</div>
+        <button type="button" class="btn-intro-review" data-open-story="senior">📖 看故事</button>
+      </header>
+
+      <div class="intro-split-layout">
+        <aside class="intro-sidebar" aria-label="10 道年菜選擇列">
+          <div id="senior-intro-list" class="intro-list"></div>
+        </aside>
+
+        <div class="intro-showcase-col">
+          <div class="intro-showcase-card">
+            <div class="intro-showcase-top">
+              <span id="intro-counter" class="intro-counter">第 1 / 10 道年菜</span>
+            </div>
+
+            <div class="intro-showcase-stage">
+              <button type="button" id="btn-intro-prev" class="showcase-nav" aria-label="上一道年菜">‹</button>
+              <div id="intro-showcase-body" class="intro-showcase-body">
+                <div class="showcase-art-wrap">
+                  <img id="intro-img" src="" alt="" class="showcase-img" draggable="false" />
+                  <span id="intro-dish-name" class="showcase-dish-name"></span>
+                </div>
+                <div id="intro-idiom" class="showcase-idiom-plaque"></div>
+                <p id="intro-story" class="showcase-story"></p>
+              </div>
+              <button type="button" id="btn-intro-next" class="showcase-nav" aria-label="下一道年菜">›</button>
+            </div>
+          </div>
+
+          <div class="intro-actions">
+            <button type="button" id="btn-start-senior-game" class="btn-start-challenge">
+              認識好了！開始挑戰 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 4B：★★★★ 團圓年菜吉祥話（依序出2題・單點作答） ==================== -->
+    <section id="view-senior" class="view view-game" aria-label="難度四顆星・團圓年菜吉祥話">
+      <header class="game-header">
+        <div class="game-title-group">
+          <span class="header-pill pill-senior star-pill" aria-label="難易度四顆星">★★★★</span>
+          <h2 class="header-title">團圓年菜吉祥話</h2>
+        </div>
+        <div class="header-guide">看圖點選正確的吉祥話，把年菜端上圍爐桌！</div>
+        <div class="senior-header-right">
+          <button type="button" id="btn-senior-intro" class="btn-intro-review">
+            📖 認識年菜
+          </button>
+          <div id="senior-progress" class="progress-tokens" aria-live="polite"></div>
+        </div>
+      </header>
+
+      <div class="senior-layout">
+        <div id="senior-prompt-card" class="senior-prompt-stage">
+          <span id="senior-question-badge" class="senior-q-badge">第 1 / 2 題</span>
+          <div class="senior-prompt-main">
+            <img id="senior-prompt-img" src="" alt="" class="senior-prompt-img" draggable="false" />
+            <div class="senior-prompt-info">
+              <span id="senior-prompt-name" class="senior-prompt-name"></span>
+              <p class="senior-prompt-ask">這道年菜代表哪一句吉祥話呢？</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="senior-idioms" class="senior-idioms"></div>
+
+        <div class="reunion-table-zone">
+          <div class="reunion-table-label">圍爐團圓桌</div>
+          <div id="senior-served" class="reunion-served"></div>
+        </div>
+      </div>
+    </section>
+    <!-- 底部版權宣告 -->
+    <footer class="site-copyright">© 傑尼爾教育文化事業集團 版權所有</footer>
+  </main>
+
+  <!-- 過關煙火慶祝彈窗 -->
+  <div id="victory-modal" class="victory-modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="victory-card">
+      <div class="victory-stamp-badge">福</div>
+      <img
+        src="assets/mascots/nian-cheer.png"
+        alt="小年獸開心歡呼"
+        class="victory-mascot"
+        draggable="false"
+      />
+      <h2 id="victory-title" class="victory-title">太棒了！闖關成功！</h2>
+      <p id="victory-subtitle" class="victory-subtitle">恭喜完成新年任務，祝你新年快樂！</p>
+      <div id="victory-summary" class="victory-summary hidden"></div>
+      <div class="victory-actions">
+        <button type="button" id="btn-next-child" class="btn-primary-big">
+          再次挑戰
+        </button>
+        <button type="button" id="btn-victory-home" class="btn-secondary-big">
+          回首頁
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=lny-v9"></script>
+  <script src="audio.js?v=lny-v9"></script>
+  <script src="fx.js?v=lny-v9"></script>
+  <script src="app.js?v=lny-v9"></script>
+</body>
+</html>
